@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBloom</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,Tahoma,sans-serif;
+    background:#fff;
+    color:#59666d;
+}
+
+header{
+    padding:20px;
+    text-align:center;
+    background:#dff5f8;
+    border-radius:0 0 28px 28px;
+}
+
+header h1{
+    margin:0;
+    font-size:27px;
+}
+
+header p{
+    margin:6px 0 0;
+}
+
+main{
+    max-width:850px;
+    margin:auto;
+    padding:16px 16px 90px;
+}
+
+.page{display:none}
+.page.active{display:block}
+
+.card{
+    background:#fff;
+    padding:18px;
+    margin-bottom:15px;
+    border-radius:22px;
+    box-shadow:0 4px 18px rgba(80,100,110,.10);
+}
+
+.blue{background:#e2f6f8}
+.pink{background:#fde8ef}
+.green{background:#e8f5e9}
+
+h2{margin-top:0}
+
+button{
+    border:0;
+    border-radius:13px;
+    padding:11px 15px;
+    background:#dff2f5;
+    color:#53636a;
+    cursor:pointer;
+    font-size:14px;
+}
+
+button:hover{opacity:.85}
+
+input,textarea,select{
+    width:100%;
+    padding:11px;
+    border:1px solid #dce5e8;
+    border-radius:12px;
+    margin:6px 0 12px;
+    font-size:14px;
+    background:white;
+}
+
+textarea{min-height:100px}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
+}
+
+.bottom{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:white;
+    box-shadow:0 -4px 18px rgba(80,100,110,.12);
+    display:flex;
+    justify-content:space-around;
+    padding:7px 2px;
+    z-index:10;
+}
+
+.bottom button{
+    background:transparent;
+    font-size:10px;
+    padding:4px;
+}
+
+.bottom span{
+    display:block;
+    font-size:20px;
+}
+
+.table-wrap{
+    overflow-x:auto;
+}
+
+table{
+    border-spacing:5px;
+    border-collapse:separate;
+    min-width:720px;
+    width:100%;
+}
+
+th,td{
+    min-width:78px;
+    height:58px;
+    border-radius:12px;
+    text-align:center;
+    padding:6px;
+}
+
+th{background:white}
+td{background:#f5fbfc;cursor:pointer}
+
+.day{
+    background:#cceef2;
+    font-weight:bold;
+}
+
+.small{
+    font-size:12px;
+    color:#89959a;
+}
+
+.item{
+    background:white;
+    padding:14px;
+    border-radius:16px;
+    margin:10px 0;
+    box-shadow:0 3px 12px rgba(80,100,110,.08);
+}
+
+.item-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+
+.delete{
+    background:#fde4eb;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(30,40,45,.4);
+    z-index:30;
+    align-items:flex-end;
+}
+
+.modal.show{display:flex}
+
+.modal-box{
+    background:white;
+    width:100%;
+    max-width:850px;
+    margin:auto;
+    padding:20px;
+    border-radius:26px 26px 0 0;
+}
+
+.close{
+    float:right;
+    background:#fde5ec;
+}
+
+.full{width:100%}
+
+.quote{
+    text-align:center;
+    line-height:1.9;
+}
+
+.setting{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.setting select{
+    width:150px;
+    margin:0;
+}
+
+@media(max-width:500px){
+    .grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌸 <span data-i18n="appName">StudyBloom</span></h1>
+    <p data-i18n="subtitle">Your little study companion</p>
+</header>
+
+<main>
+
+<!-- HOME -->
+
+<section id="home" class="page active">
+
+<div class="card blue">
+    <h2 data-i18n="welcome">Welcome 🌷</h2>
+    <p id="today"></p>
+    <p data-i18n="welcomeText">
+        Organize your study, your day and your exams in one place.
+    </p>
+</div>
+
+<div class="grid">
+
+<div class="card blue">
+    <h2>💧 <span data-i18n="water">Water</span></h2>
+    <h2><span id="waterCount">0</span> / 8</h2>
+    <button onclick="addWater()" data-i18n="addWater">+ Add water</button>
+</div>
+
+<div class="card green">
+    <h2>🕌 <span data-i18n="prayer">Prayer</span></h2>
+    <button onclick="togglePrayer(this)">○ Fajr</button>
+    <button onclick="togglePrayer(this)">○ Dhuhr</button>
+    <button onclick="togglePrayer(this)">○ Asr</button>
+    <button onclick="togglePrayer(this)">○ Maghrib</button>
+    <button onclick="togglePrayer(this)">○ Isha</button>
+</div>
+
+</div>
+
+<div class="card pink">
+    <h2>🌸 <span data-i18n="motivation">Motivation</span></h2>
+    <p id="quote" class="quote"></p>
+</div>
+
+<div class="card">
+    <h2 data-i18n="summary">Today</h2>
+
+    <p>📚 <span data-i18n="subjects">Subjects</span>:
+    <b id="subjectCount">0</b></p>
+
+    <p>📝 <span data-i18n="exams">Exams</span>:
+    <b id="examCount">0</b></p>
+
+    <p>✏️ <span data-i18n="unfinished">Unfinished homework</span>:
+    <b id="taskCount">0</b></p>
+</div>
+
+</section>
+
+
+<!-- SCHEDULE -->
+
+<section id="schedule" class="page">
+
+<div class="card blue">
+
+<h2>📅 <span data-i18n="schedule">Class Schedule</span></h2>
+
+<p data-i18n="scheduleHelp">
+Tap any box to add a subject.
+</p>
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+<tr>
+<th data-i18n="day">Day</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+
+<tbody id="scheduleBody"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- EXAMS -->
+
+<section id="exams" class="page">
+
+<div class="card pink">
+
+<h2>📝 <span data-i18n="exams">Exams</span></h2>
+
+<button onclick="addExam()" data-i18n="addExam">
++ Add exam
+</button>
+
+<div id="examList"></div>
+
+</div>
+
+</section>
+
+
+<!-- DAY -->
+
+<section id="day" class="page">
+
+<div class="card green">
+
+<h2>📚 <span data-i18n="myDay">My Day</span></h2>
+
+<p data-i18n="dayHelp">
+Plan what you want to study today.
+</p>
+
+<button onclick="addDayTask()" data-i18n="addTask">
++ Add task
+</button>
+
+<div id="dayList"></div>
+
+</div>
+
+</section>
+
+
+<!-- HOMEWORK -->
+
+<section id="homework" class="page">
+
+<div class="card pink">
+
+<h2>✏️ <span data-i18n="homework">Homework</span></h2>
+
+<button onclick="addHomework()" data-i18n="addHomework">
++ Add homework
+</button>
+
+<div id="homeworkList"></div>
+
+</div>
+
+</section>
+
+
+<!-- MORE -->
+
+<section id="more" class="page">
+
+<div class="card blue">
+
+<h2>🌸 <span data-i18n="more">More</span></h2>
+
+<button onclick="showTools('maps')" class="full">
+🧠 <span data-i18n="conceptMaps">Concept Maps</span>
+</button>
+
+<br><br>
+
+<button onclick="showTools('papers')" class="full">
+📄 <span data-i18n="worksheets">Worksheets</span>
+</button>
+
+<br><br>
+
+<button onclick="showTools('duas')" class="full">
+🤲 <span data-i18n="duas">Duas & Motivation</span>
+</button>
+
+<br><br>
+
+<button onclick="showPage('settings')" class="full">
+⚙️ <span data-i18n="settings">Settings</span>
+</button>
+
+<div id="tools"></div>
+
+</div>
+
+</section>
+
+
+<!-- SETTINGS -->
+
+<section id="settings" class="page">
+
+<div class="card blue">
+
+<h2>⚙️ <span data-i18n="settings">Settings</span></h2>
+
+<div class="setting">
+
+<span>🌐 <span data-i18n="language">Language</span></span>
+
+<select id="languageSelect" onchange="changeLanguage(this.value)">
+<option value="en">English</option>
+<option value="ar">العربية</option>
+</select>
+
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+
+<!-- NAVIGATION -->
+
+<nav class="bottom">
+
+<button onclick="showPage('home')">
+<span>🏠</span>
+<span data-i18n="home">Home</span>
+</button>
+
+<button onclick="showPage('schedule')">
+<span>📅</span>
+<span data-i18n="scheduleShort">Schedule</span>
+</button>
+
+<button onclick="showPage('exams')">
+<span>📝</span>
+<span data-i18n="examsShort">Exams</span>
+</button>
+
+<button onclick="showPage('day')">
+<span>📚</span>
+<span data-i18n="dayShort">My Day</span>
+</button>
+
+<button onclick="showPage('homework')">
+<span>✏️</span>
+<span data-i18n="homeworkShort">Homework</span>
+</button>
+
+<button onclick="showPage('more')">
+<span>🌸</span>
+<span data-i18n="more">More</span>
+</button>
+
+</nav>
+
+
+<!-- MODAL -->
+
+<div id="modal" class="modal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal()">×</button>
+
+<div id="modalContent"></div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* ==============================
+   TRANSLATIONS
+============================== */
+
+const translations={
+
+en:{
+
+appName:"StudyBloom",
+subtitle:"Your little study companion",
+welcome:"Welcome 🌷",
+welcomeText:"Organize your study, your day and your exams in one place.",
+water:"Water",
+addWater:"+ Add water",
+prayer:"Prayer",
+motivation:"Motivation",
+summary:"Today",
+subjects:"Subjects",
+exams:"Exams",
+unfinished:"Unfinished homework",
+schedule:"Class Schedule",
+scheduleHelp:"Tap any box to add a subject.",
+day:"Day",
+addExam:"+ Add exam",
+myDay:"My Day",
+dayHelp:"Plan what you want to study today.",
+addTask:"+ Add task",
+homework:"Homework",
+addHomework:"+ Add homework",
+more:"More",
+conceptMaps:"Concept Maps",
+worksheets:"Worksheets",
+duas:"Duas & Motivation",
+settings:"Settings",
+language:"Language",
+home:"Home",
+scheduleShort:"Schedule",
+examsShort:"Exams",
+dayShort:"My Day",
+homeworkShort:"Homework",
+addSubject:"Add Subject",
+subjectName:"Subject name",
+save:"Save",
+cancel:"Cancel",
+addExamTitle:"Add Exam",
+subject:"Subject",
+date:"Date",
+time:"Time",
+review:"Review",
+daysLeft:"days left",
+todayExam:"Exam today!",
+addDayTitle:"Add Daily Task",
+task:"Task",
+addHomeworkTitle:"Add Homework",
+description:"Description",
+dueDate:"Due date",
+delete:"Delete",
+done:"Done",
+papersTitle:"Worksheets",
+paperName:"Worksheet name",
+addPaper:"Add worksheet",
+mapsTitle:"Concept Map",
+mapText:"Write your main idea and connect the smaller ideas.",
+duasTitle:"Duas & Motivation",
+emptyExams:"No exams added yet 🌸",
+emptyTasks:"No tasks added yet 🌿",
+emptyHomework:"No homework added 🌸",
+add:"Add"
+
+},
+
+ar:{
+
+appName:"ستادي بلوم",
+subtitle:"رفيقتك الصغيرة للدراسة",
+welcome:"أهلاً بكِ 🌷",
+welcomeText:"نظمي دراستك ويومك وامتحاناتك في مكان واحد.",
+water:"الماء",
+addWater:"+ إضافة كوب",
+prayer:"الصلاة",
+motivation:"تحفيز",
+summary:"ملخص اليوم",
+subjects:"المواد",
+exams:"الامتحانات",
+unfinished:"الواجبات المتبقية",
+schedule:"جدول الحصص",
+scheduleHelp:"اضغطي على أي خانة لإضافة المادة.",
+day:"اليوم",
+addExam:"+ إضافة امتحان",
+myDay:"يومي",
+dayHelp:"رتبي الأشياء التي تريدين دراستها اليوم.",
+addTask:"+ إضافة مهمة",
+homework:"الواجبات",
+addHomework:"+ إضافة واجب",
+more:"المزيد",
+conceptMaps:"خرائط المفاهيم",
+worksheets:"أوراق العمل",
+duas:"الأدعية والتحفيز",
+settings:"الإعدادات",
+language:"اللغة",
+home:"الرئيسية",
+scheduleShort:"الجدول",
+examsShort:"الامتحانات",
+dayShort:"يومي",
+homeworkShort:"الواجبات",
+addSubject:"إضافة مادة",
+subjectName:"اسم المادة",
+save:"حفظ",
+cancel:"إلغاء",
+addExamTitle:"إضافة امتحان",
+subject:"المادة",
+date:"التاريخ",
+time:"الوقت",
+review:"راجعت المادة",
+daysLeft:"يوم متبقي",
+todayExam:"الامتحان اليوم!",
+addDayTitle:"إضافة مهمة لليوم",
+task:"المهمة",
+addHomeworkTitle:"إضافة واجب",
+description:"الوصف",
+dueDate:"موعد التسليم",
+delete:"حذف",
+done:"تم",
+papersTitle:"أوراق العمل",
+paperName:"اسم ورقة العمل",
+addPaper:"إضافة ورقة",
+mapsTitle:"خريطة المفاهيم",
+mapText:"اكتبي الفكرة الرئيسية ثم رتبي الأفكار الصغيرة.",
+duasTitle:"الأدعية والتحفيز",
+emptyExams:"لا توجد امتحانات مضافة 🌸",
+emptyTasks:"لا توجد مهام مضافة 🌿",
+emptyHomework:"لا توجد واجبات مضافة 🌸",
+add:"إضافة"
+
+}
+
+};
+
+
+/* ==============================
+   DATA
+============================== */
+
+let data=JSON.parse(
+localStorage.getItem("StudyBloomData")||"null"
+)||{
+
+schedule:{},
+exams:[],
+day:[],
+homework:[],
+water:0,
+language:"en"
+
+};
+
+let lang=data.language||"en";
+
+
+function save(){
+
+localStorage.setItem(
+"StudyBloomData",
+JSON.stringify(data)
+);
+
+}
+
+
+/* ==============================
+   LANGUAGE
+============================== */
+
+function t(key){
+
+return translations[lang][key]||key;
+
+}
+
+
+function changeLanguage(value){
+
+lang=value;
+
+data.language=value;
+
+save();
+
+applyLanguage();
+
+renderAll();
+
+}
+
+
+function applyLanguage(){
+
+document.documentElement.lang=lang;
+
+document.documentElement.dir=
+lang==="ar"?"rtl":"ltr";
+
+document.querySelectorAll(
+"[data-i18n]"
+).forEach(el=>{
+
+let key=el.getAttribute("data-i18n");
+
+el.textContent=t(key);
+
+});
+
+document.getElementById(
+"languageSelect"
+).value=lang;
+
+}
+
+
+/* ==============================
+   PAGE
+============================== */
+
+function showPage(id){
+
+document.querySelectorAll(
+".page"
+).forEach(p=>
+p.classList.remove("active")
+);
+
+document.getElementById(id)
+.classList.add("active");
+
+window.scrollTo(0,0);
+
+}
+
+
+/* ==============================
+   DATE
+============================== */
+
+function updateDate(){
+
+let d=new Date();
+
+document.getElementById("today")
+.textContent=d.toLocaleDateString(
+lang==="ar"?"ar-LY":"en-US",
+{
+weekday:"long",
+year:"numeric",
+month:"long",
+day:"numeric"
+}
+);
+
+}
+
+
+/* ==============================
+   WATER
+============================== */
+
+function addWater(){
+
+if(data.water<8){
+
+data.water++;
+
+}
+
+document.getElementById(
+"waterCount"
+).textContent=data.water;
+
+save();
+
+}
+
+
+/* ==============================
+   PRAYER
+============================== */
+
+function togglePrayer(btn){
+
+if(btn.classList.contains("done")){
+
+btn.classList.remove("done");
+
+btn.textContent=
+btn.textContent.replace("✓","○");
+
+}else{
+
+btn.classList.add("done");
+
+btn.textContent=
+btn.textContent.replace("○","✓");
+
+}
+
+}
+
+
+/* ==============================
+   MOTIVATION
+============================== */
+
+const quotesEN=[
+
+"Small steps every day create big results 🌸",
+"You don't need to study everything at once. Start with one lesson 📚",
+"Consistency is more important than perfection 🌷",
+"Keep going. Your future self will thank you 💗",
+"You can do it. One step at a time 🌿"
+
+];
+
+const quotesAR=[
+
+"خطوة صغيرة كل يوم تصنع نتيجة كبيرة 🌸",
+"مش لازم تقري كل شيء مرة وحدة، ابدئي بدرس واحد 📚",
+"الاستمرار أهم من الكمال 🌷",
+"كملي، مستقبلك بيشكرك 💗",
+"أنتِ قادرة، خطوة خطوة 🌿"
+
+];
+
+function updateQuote(){
+
+let arr=lang==="ar"?quotesAR:quotesEN;
+
+document.getElementById("quote")
+.textContent=
+arr[new Date().getDate()%arr.length];
+
+}
+
+
+/* ==============================
+   SCHEDULE
+============================== */
+
+const daysEN=[
+"Sunday",
+"Monday",
+"Tuesday",
+"Wednesday",
+"Thursday"
+];
+
+const daysAR=[
+"الأحد",
+"الإثنين",
+"الثلاثاء",
+"الأربعاء",
+"الخميس"
+];
+
+
+function renderSchedule(){
+
+let days=lang==="ar"?daysAR:daysEN;
+
+let html="";
+
+for(let d=0;d<5;d++){
+
+html+="<tr>";
+
+html+=`
+<th class="day">${days[d]}</th>
+`;
+
+for(let lesson=1;lesson<=8;lesson++){
+
+let key=d+"-"+lesson;
+
+let subject=data.schedule[key]||"";
+
+html+=`
+
+<td onclick="editSubject('${key}')">
+
+${subject?
+"<b>"+escapeHTML(subject)+"</b>":
+"<span class='small'>+</span>"}
+
+</td>
+
+`;
+
+}
+
+html+="</tr>";
+
+}
+
+document.getElementById(
+"scheduleBody"
+).innerHTML=html;
+
+}
+
+
+function editSubject(key){
+
+let old=data.schedule[key]||"";
+
+openModal(`
+
+<h2>📚 ${t("addSubject")}</h2>
+
+<label>${t("subjectName")}</label>
+
+<input
+id="subjectInput"
+value="${escapeHTML(old)}"
+placeholder="${t("subjectName")}"
+>
+
+<button
+class="full"
+onclick="saveSubject('${key}')"
+>
+${t("save")}
+</button>
+
+`);
+
+}
+
+
+function saveSubject(key){
+
+let value=document.getElementById(
+"subjectInput"
+).value.trim();
+
+if(value){
+
+data.schedule[key]=value;
+
+}else{
+
+delete data.schedule[key];
+
+}
+
+save();
+
+closeModal();
+
+renderSchedule();
+
+updateSummary();
+
+}
+
+
+/* ==============================
+   EXAMS
+============================== */
+
+function addExam(){
+
+openModal(`
+
+<h2>📝 ${t("addExamTitle")}</h2>
+
+<label>${t("subject")}</label>
+
+<input id="examSubject">
+
+<label>${t("date")}</label>
+
+<input id="examDate" type="date">
+
+<label>${t("time")}</label>
+
+<input id="examTime" type="time">
+
+<button
+class="full"
+onclick="saveExam()"
+>
+${t("save")}
+</button>
+
+`);
+
+}
+
+
+function saveExam(){
+
+let subject=document.getElementById(
+"examSubject"
+).value.trim();
+
+let date=document.getElementById(
+"examDate"
+).value;
+
+let time=document.getElementById(
+"examTime"
+).value;
+
+if(!subject||!date){
+
+alert(
+lang==="ar"
+?"اكتبي المادة والتاريخ"
+:"Please enter subject and date"
+);
+
+return;
+
+}
+
+data.exams.push({
+
+id:Date.now(),
+subject,
+date,
+time,
+review:false
+
+});
+
+save();
+
+closeModal();
+
+renderExams();
+
+updateSummary();
+
+}
+
+
+function daysLeft(date){
+
+let today=new Date();
+
+today.setHours(0,0,0,0);
+
+let exam=new Date(date);
+
+exam.setHours(0,0,0,0);
+
+return Math.ceil(
+(exam-today)/86400000
+);
+
+}
+
+
+function renderExams(){
+
+let list=document.getElementById(
+"examList"
+);
+
+if(!data.exams.length){
+
+list.innerHTML=
+`<p>${t("emptyExams")}</p>`;
+
+return;
+
+}
+
+list.innerHTML="";
+
+data.exams.forEach(exam=>{
+
+let left=daysLeft(exam.date);
+
+let message;
+
+if(left===0){
+
+message=t("todayExam");
+
+}else if(left>0){
+
+message=left+" "+t("daysLeft");
+
+}else{
+
+message=lang==="ar"
+?"انتهى الامتحان"
+:"Exam finished";
+
+}
+
+list.innerHTML+=`
+
+<div class="item">
+
+<div class="item-top">
+
+<b>${escapeHTML(exam.subject)}</b>
+
+<button
+class="delete"
+onclick="deleteExam(${exam.id})"
+>
+🗑️
+</button>
+
+</div>
+
+<p class="small">
+📅 ${exam.date}
+${exam.time?" · ⏰ "+exam.time:""}
+</p>
+
+<p>🌸 ${message}</p>
+
+<label>
+
+<input
+type="checkbox"
+${exam.review?"checked":""}
+onchange="toggleReview(${exam.id})"
+>
+
+${t("review")}
+
+</label>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+function toggleReview(id){
+
+let e=data.exams.find(x=>x.id===id);
+
+if(e)e.review=!e.review;
+
+save();
+
+}
+
+
+function deleteExam(id){
+
+data.exams=data.exams.filter(
+x=>x.id!==id
+);
+
+save();
+
+renderExams();
+
+updateSummary();
+
+}
+
+
+/* ==============================
+   MY DAY
+============================== */
+
+function addDayTask(){
+
+openModal(`
+
+<h2>📚 ${t("addDayTitle")}</h2>
+
+<label>${t("time")}</label>
+
+<input id="dayTime" type="time">
+
+<label>${t("task")}</label>
+
+<input id="dayText">
+
+<button
+class="full"
+onclick="saveDayTask()"
+>
+${t("save")}
+</button>
+
+`);
+
+}
+
+
+function saveDayTask(){
+
+let time=document.getElementById(
+"dayTime"
+).value;
+
+let text=document.getElementById(
+"dayText"
+).value.trim();
+
+if(!text)return;
+
+data.day.push({
+
+id:Date.now(),
+time,
+text,
+done:false
+
+});
+
+save();
+
+closeModal();
+
+renderDay();
+
+updateSummary();
+
+}
+
+
+function renderDay(){
+
+let list=document.getElementById(
+"dayList"
+);
+
+if(!data.day.length){
+
+list.innerHTML=
+`<p>${t("emptyTasks")}</p>`;
+
+return;
+
+}
+
+list.innerHTML="";
+
+data.day.forEach(item=>{
+
+list.innerHTML+=`
+
+<div class="item">
+
+<div class="item-top">
+
+<label>
+
+<input
+type="checkbox"
+${item.done?"checked":""}
+onchange="toggleDay(${item.id})"
+>
+
+${escapeHTML(item.text)}
+
+</label>
+
+<button
+class="delete"
+onclick="deleteDay(${item.id})"
+>
+🗑️
+</button>
+
+</div>
+
+<p class="small">
+⏰ ${item.time||"--"}
+</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+function toggleDay(id){
+
+let x=data.day.find(
+item=>item.id===id
+);
+
+if(x)x.done=!x.done;
+
+save();
+
+renderDay();
+
+}
+
+
+function deleteDay(id){
+
+data.day=data.day.filter(
+x=>x.id!==id
+);
+
+save();
+
+renderDay();
+
+updateSummary();
+
+}
+
+
+/* ==============================
+   HOMEWORK
+============================== */
+
+function addHomework(){
+
+openModal(`
+
+<h2>✏️ ${t("addHomeworkTitle")}</h2>
+
+<label>${t("subject")}</label>
+
+<input id="hwSubject">
+
+<label>${t("description")}</label>
+
+<textarea id="hwDescription"></textarea>
+
+<label>${t("dueDate")}</label>
+
+<input id="hwDate" type="date">
+
+<button
+class="full"
+onclick="saveHomework()"
+>
+${t("save")}
+</button>
+
+`);
+
+}
+
+
+function saveHomework(){
+
+let subject=document.getElementById(
+"hwSubject"
+).value.trim();
+
+let description=document.getElementById(
+"hwDescription"
+).value.trim();
+
+let date=document.getElementById(
+"hwDate"
+).value;
+
+if(!subject||!description)return;
+
+data.homework.push({
+
+id:Date.now(),
+subject,
+description,
+date,
+done:false
+
+});
+
+save();
+
+closeModal();
+
+renderHomework();
+
+updateSummary();
+
+}
+
+
+function renderHomework(){
+
+let list=document.getElementById(
+"homeworkList"
+);
+
+if(!data.homework.length){
+
+list.innerHTML=
+`<p>${t("emptyHomework")}</p>`;
+
+return;
+
+}
+
+list.innerHTML="";
+
+data.homework.forEach(hw=>{
+
+list.innerHTML+=`
+
+<div class="item">
+
+<div class="item-top">
+
+<label>
+
+<input
+type="checkbox"
+${hw.done?"checked":""}
+onchange="toggleHomework(${hw.id})"
+>
+
+<b>${escapeHTML(hw.subject)}</b>
+
+</label>
+
+<button
+class="delete"
+onclick="deleteHomework(${hw.id})"
+>
+🗑️
+</button>
+
+</div>
+
+<p>${escapeHTML(hw.description)}</p>
+
+${hw.date?
+`<p class="small">
+📅 ${hw.date}
+</p>`:""}
+
+</div>
+
+`;
+
+});
+
+}
+
+
+function toggleHomework(id){
+
+let x=data.homework.find(
+item=>item.id===id
+);
+
+if(x)x.done=!x.done;
+
+save();
+
+renderHomework();
+
+updateSummary();
+
+}
+
+
+function deleteHomework(id){
+
+data.homework=data.homework.filter(
+x=>x.id!==id
+);
+
+save();
+
+renderHomework();
+
+updateSummary();
+
+}
+
+
+/* ==============================
+   TOOLS
+============================== */
+
+function showTools(type){
+
+let tools=document.getElementById(
+"tools"
+);
+
+if(type==="maps"){
+
+tools.innerHTML=`
+
+<div class="card">
+
+<h2>🧠 ${t("mapsTitle")}</h2>
+
+<p>${t("mapText")}</p>
+
+<textarea
+placeholder="Main idea → idea → example"
+></textarea>
+
+</div>
+
+`;
+
+}
+
+if(type==="papers"){
+
+tools.innerHTML=`
+
+<div class="card">
+
+<h2>📄 ${t("papersTitle")}</h2>
+
+<input
+id="paperInput"
+placeholder="${t("paperName")}"
+>
+
+<button onclick="addPaper()">
+${t("addPaper")}
+</button>
+
+<div id="paperList"></div>
+
+</div>
+
+`;
+
+}
+
+if(type==="duas"){
+
+let content=lang==="ar"?
+
+`
+<h2>🤲 الأدعية</h2>
+<p>رَبِّ زِدْنِي عِلْمًا</p>
+<p>رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي</p>
+<p>🌸 لا تستصغري أي خطوة في طريق التعلم.</p>
+`
+
+:
+
+`
+<h2>🤲 Duas</h2>
+<p>My Lord, increase me in knowledge.</p>
+<p>My Lord, expand my chest and make my task easy.</p>
+<p>🌸 Every small step in learning matters.</p>
+`;
+
+tools.innerHTML=
+`<div class="card">${content}</div>`;
+
+}
+
+}
+
+
+function addPaper(){
+
+let input=document.getElementById(
+"paperInput"
+);
+
+if(!input.value.trim())return;
+
+let list=document.getElementById(
+"paperList"
+);
+
+let item=document.createElement("div");
+
+item.className="item";
+
+item.innerHTML=`
+📄 ${escapeHTML(input.value)}
+`;
+
+list.appendChild(item);
+
+input.value="";
+
+}
+
+
+/* ==============================
+   MODAL
+============================== */
+
+function openModal(content){
+
+document.getElementById(
+"modalContent"
+).innerHTML=content;
+
+document.getElementById(
+"modal"
+).classList.add("show");
+
+}
+
+
+function closeModal(){
+
+document.getElementById(
+"modal"
+).classList.remove("show");
+
+}
+
+
+/* ==============================
+   SUMMARY
+============================== */
+
+function updateSummary(){
+
+let subjects=Object.keys(
+data.schedule
+).filter(
+key=>data.schedule[key]
+).length;
+
+document.getElementById(
+"subjectCount"
+).textContent=subjects;
+
+document.getElementById(
+"examCount"
+).textContent=
+data.exams.length;
+
+document.getElementById(
+"taskCount"
+).textContent=
+data.homework.filter(
+x=>!x.done
+).length;
+
+}
+
+
+/* ==============================
+   SECURITY
+============================== */
+
+function escapeHTML(text){
+
+return String(text)
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#039;");
+
+}
+
+
+/* ==============================
+   RENDER
+============================== */
+
+function renderAll(){
+
+applyLanguage();
+
+updateDate();
+
+updateQuote();
+
+document.getElementById(
+"waterCount"
+).textContent=data.water;
+
+renderSchedule();
+
+renderExams();
+
+renderDay();
+
+renderHomework();
+
+updateSummary();
+
+}
+
+
+/* START */
+
+renderAll();
+
+</script>
+
+</body>
+</html>
